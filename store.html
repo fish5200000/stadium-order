@@ -229,6 +229,20 @@ body{background:#e9e9e7}
 #vpage .act:disabled{opacity:.4}
 #vpage .warn{background:#fff3e0;border-radius:10px;padding:14px 16px;color:#7a4b00;margin:12px 0}
 .sync{font-size:12px;color:#2f7d4f;margin-top:6px}.sync.off{color:#a86400}
+
+#scan{position:fixed;inset:0;background:#000;z-index:1000;display:flex;align-items:center;justify-content:center;color:#fff}
+#scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .frame{position:relative;width:240px;height:240px;border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 3000px rgba(0,0,0,.45)}
+#scan .sx{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:18px;z-index:2}
+#scan .stip{position:absolute;left:0;right:0;bottom:48px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 24px;z-index:2}
+#scan .stip b{font-size:17px}#scan .stip span{font-size:14px;opacity:.85}
+#scan .sbtn{margin-top:6px;background:#fff;color:#1a1a1a;border-radius:999px;padding:10px 20px;font-weight:600;font-size:15px;cursor:pointer}
+#scanext{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1001;display:flex;align-items:center;justify-content:center;padding:24px}
+#scanext .box{background:#fff;border-radius:14px;padding:18px;max-width:340px;width:100%}
+#scanext .u{font-size:13px;color:#666;word-break:break-all;margin:8px 0 14px}
+#scanext .row2{display:flex;gap:10px;justify-content:flex-end}
+#scanext button,#scanext a{border-radius:8px;padding:8px 16px;font-size:15px;text-decoration:none}
+#scanext button{border:1px solid #ccc}#scanext a{background:#9e1b32;color:#fff}
 </style>
 </head>
 <body>
@@ -368,9 +382,13 @@ const STORES=[
  {id:'s26',floor:'',stall:'',p:'Z',name:'德克士',cat:'炸物炸雞',area:'本壘後方',locUnknown:1,color:'#b5541c',rate:4.2,rn:185,prep:10,queue:6,
   note:'炸油含大豆成分，對其過敏者請留意。',
   addons:[],
-  items:[{id:'i1',sec:'炸雞',name:'脆皮炸雞（2 塊）',price:140,opts:['SPICY']},{id:'i2',sec:'漢堡',name:'雞腿堡',price:120,opts:['SPICY']},{id:'i3',sec:'點心',name:'薯條',price:60,opts:['SAUCE']},{id:'i4',sec:'炸雞',name:'辣味炸雞（2 塊）',price:150,opts:['SPICY']},{id:'i5',sec:'漢堡',name:'雞排堡',price:110},{id:'i6',sec:'點心',name:'雞塊',price:70,opts:['SAUCE']},{id:'i7',sec:'飲料',name:'可樂',price:40,opts:['ICE']}]}
+  items:[{id:'i1',sec:'炸雞',name:'脆皮炸雞（2 塊）',price:140,opts:['SPICY']},{id:'i2',sec:'漢堡',name:'雞腿堡',price:120,opts:['SPICY']},{id:'i3',sec:'點心',name:'薯條',price:60,opts:['SAUCE']},{id:'i4',sec:'炸雞',name:'辣味炸雞（2 塊）',price:150,opts:['SPICY']},{id:'i5',sec:'漢堡',name:'雞排堡',price:110},{id:'i6',sec:'點心',name:'雞塊',price:70,opts:['SAUCE']},{id:'i7',sec:'飲料',name:'可樂',price:40,opts:['ICE']}]},
+ {id:'s27',floor:'2F',stall:'A14',p:'AS',name:'Asahi 生啤攤',cat:'飲料啤酒',area:'一壘側',color:'#2f5d8a',rate:4.5,rn:233,prep:3,queue:4,alcohol:1,
+  note:'取酒類需出示證件，未滿 18 歲請勿購買酒類。',
+  addons:[],
+  items:[{id:'i1',sec:'生啤酒',name:'Asahi 生啤酒（大）',price:160,drink:1},{id:'i2',sec:'生啤酒',name:'Asahi 生啤酒（小）',price:110,drink:1},{id:'i3',sec:'生啤酒',name:'Asahi 黑生啤酒',price:170,drink:1},{id:'i4',sec:'生啤酒',name:'Asahi 生啤 2 杯組',price:300,drink:1},{id:'i5',sec:'無酒精',name:'Asahi 無酒精啤酒',price:90,drink:1},{id:'i6',sec:'無酒精',name:'可樂',price:40,opts:['ICE'],drink:1},{id:'i7',sec:'下酒菜',name:'鹽味毛豆',price:60},{id:'i8',sec:'下酒菜',name:'薯條',price:70,opts:['SAUCE']}]}
 ];
-const CATS=['便當飯類','麵食','炸物炸雞','小吃輕食','日式料理','飲料啤酒','甜點冰品','便利商店'];
+const CATS=['飲料啤酒','便當飯類','麵食','炸物炸雞','小吃輕食','日式料理','甜點冰品','便利商店'];
 const SECTIONS={A:{name:'一壘內野',near:['一壘側','本壘後方','外野','三壘側']},
  B:{name:'本壘後方',near:['本壘後方','一壘側','三壘側','外野']},
  C:{name:'三壘內野',near:['三壘側','本壘後方','外野','一壘側']},
@@ -834,6 +852,59 @@ document.addEventListener('click',e=>{const b=e.target.closest('#vpage [data-a]'
   if(a==='vclear2')clearAll();
 });
 document.addEventListener('change',e=>{if(e.target.dataset.a==='vsel'){V.store=e.target.value;renderVendorPage()}});
+
+/* ---------- 掃描 QR（相機） ---------- */
+let SC=null;
+function loadJsQR(){if(window.jsQR)return Promise.resolve(true);return new Promise(r=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';x.onload=()=>r(!!window.jsQR);x.onerror=()=>r(false);document.head.appendChild(x)})}
+function scanMsg(t){const m=document.getElementById('scanmsg');if(m)m.textContent=t}
+function openScanner(){
+  if(SC)return;
+  const o=document.createElement('div');o.id='scan';
+  o.innerHTML=`<video id="scanv" playsinline muted></video><canvas id="scanc" style="display:none"></canvas>
+   <button class="sx" id="scanx" aria-label="關閉">✕</button>
+   <div class="frame"></div>
+   <div class="stip"><b>掃描店家或座位上的 QR code</b><span id="scanmsg">正在開啟相機…</span>
+   <label class="sbtn">用拍照掃描<input type="file" accept="image/*" capture="environment" id="scanf" hidden></label></div>`;
+  document.body.appendChild(o);SC={o};
+  document.getElementById('scanx').onclick=closeScanner;
+  document.getElementById('scanf').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)scanFile(f)};
+  startCam();
+}
+async function startCam(){
+  const ok=await loadJsQR();if(!SC)return;
+  if(!ok){scanMsg('掃描元件載入失敗，請檢查網路');return}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){scanMsg('這個瀏覽器不能直接開相機，請按「用拍照掃描」');return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    if(!SC){stream.getTracks().forEach(t=>t.stop());return}
+    SC.stream=stream;const v=document.getElementById('scanv');v.srcObject=stream;await v.play();
+    scanMsg('把 QR code 對準框框');tick();
+  }catch(e){scanMsg('沒辦法開啟相機（可能沒有允許相機權限）。可以改按「用拍照掃描」')}
+}
+function decode(src,w,h,both){const c=document.getElementById('scanc');if(!c)return null;const k=Math.min(1,640/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height);
+  const r=window.jsQR(d.data,c.width,c.height,{inversionAttempts:both?'attemptBoth':'dontInvert'});return r&&r.data?r.data:null}
+function tick(){
+  if(!SC)return;const v=document.getElementById('scanv');
+  if(v&&v.readyState>=2&&v.videoWidth){const t=decode(v,v.videoWidth,v.videoHeight,false);if(t)return onCode(t)}
+  SC.raf=requestAnimationFrame(tick);
+}
+function scanFile(f){
+  loadJsQR().then(ok=>{if(!ok)return scanMsg('掃描元件載入失敗');const img=new Image();img.onload=()=>{const t=decode(img,img.naturalWidth,img.naturalHeight,true);URL.revokeObjectURL(img.src);t?onCode(t):scanMsg('照片裡找不到 QR code，再拍一次試試')};img.src=URL.createObjectURL(f)});
+}
+function closeScanner(){if(!SC)return;cancelAnimationFrame(SC.raf);if(SC.stream)SC.stream.getTracks().forEach(t=>t.stop());SC.o.remove();SC=null}
+function onCode(txt){
+  closeScanner();
+  let u=null;try{u=new URL(txt,location.href)}catch(e){}
+  if(!u||!/^https?:$/.test(u.protocol)){toast('掃到的內容不是網址');return}
+  const ours=u.origin===location.origin||/(^|\.)github\.io$/.test(u.hostname)&&/stadium-order/.test(u.pathname)||u.hostname==='claude.ai'&&/\/artifact\//.test(u.pathname);
+  if(ours){location.href=u.href;return}
+  const b=document.createElement('div');b.id='scanext';
+  b.innerHTML='<div class="box"><b>掃到其他網站的連結</b><div class="u"></div><div class="row2"><button id="extno">取消</button><a id="extgo" target="_blank" rel="noopener">開啟</a></div></div>';
+  document.body.appendChild(b);b.querySelector('.u').textContent=u.href;
+  const a=document.getElementById('extgo');if(u.protocol==='https:')a.href=u.href;else a.remove();
+  document.getElementById('extno').onclick=()=>b.remove();a&&(a.onclick=()=>setTimeout(()=>b.remove(),100));
+}
 const INFO={group:'揪團：產生連結給同行朋友，各自點、一起結帳，同一時段取餐。',order:'可現點，也可預約 2 小時內的取餐時段。付款後無法修改，比賽取消或延賽將全額退款。',
  pick:'到店家櫃台出示取餐號。做好會推播（App）或簡訊通知。',
  cup:'飲料可選循環杯，喝完投進場內任一回收站即可，不用退押金。'};
@@ -844,7 +915,7 @@ document.addEventListener('click',e=>{
   if(a==='entry')return setEntry(b.dataset.k);
   if(a==='noop')return;
   if(a==='maptoggle'){st.showMap=!st.showMap;st._keepScroll=true;return renderPhone()}
-  if(a==='scan')return toast('開啟相機掃描店家或座位 QR');
+  if(a==='scan')return openScanner();
   if(a==='info'){e.stopPropagation();return toast(INFO[b.dataset.k])}
   if(a==='cat'){st.cat=b.dataset.c;return render()}
   if(a==='open'){Object.assign(st,{showMap:false,store:b.dataset.s,view:'store',vendorStore:b.dataset.s,scat:null});render();document.querySelector('#phone .scroll').scrollTop=0;return}
