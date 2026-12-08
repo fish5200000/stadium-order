@@ -652,8 +652,7 @@ function viewSheet(){
      ${s.addons.map(([n,p])=>`<button class="opt ${sh.adds.includes(n)?'on':''}" data-a="addon" data-v="${n}">${n}<small>${p?'+$'+p:'免費'}</small></button>`).join('')}</div></div>`;
   }
   if(it.drink){
-    b+=`<div class="swrow"><div>使用循環杯 <span class="lnk" data-a="info" data-k="cup">查看說明</span><div class="muted small">喝完投進場內回收站</div></div>
-     <button class="sw ${sh.cup?'on':''}" data-a="cupsw"></button></div>`;
+    b+=`<div class="swrow"><div>♻️ 本品項一律使用循環杯 <span class="lnk" data-a="info" data-k="cup">怎麼使用？</span><div class="muted small">喝完把杯子投進場內任一個循環杯回收站就好，不用押金</div></div></div>`;
   }
   b+=`<div class="og"><div class="t">取餐貼紙名字（非必填）</div><input class="field" data-a="who" maxlength="10" placeholder="最多 10 字" value="${sh.who||''}"></div>`;
   return `<div class="mask" data-a="closesheet"><div class="sheet" style="--c:${s.color}" data-stop="1">
@@ -916,7 +915,7 @@ function onCode(txt){
 }
 const INFO={group:'揪團：產生連結給同行朋友，各自點、一起結帳，同一時段取餐。',order:'可現點，也可預約 2 小時內的取餐時段。付款後無法修改，比賽取消或延賽將全額退款。',
  pick:'到店家櫃台出示取餐號。做好會推播（App）或簡訊通知。',
- cup:'飲料可選循環杯，喝完投進場內任一回收站即可，不用退押金。'};
+ cup:'場內飲料都用循環杯：喝完把杯子（杯蓋分開）投進場內任一個循環杯回收站，不用押金。'};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
   const a=b.dataset.a;
@@ -935,7 +934,7 @@ document.addEventListener('click',e=>{
   if(a==='item'){const it=item(b.dataset.s,b.dataset.i);st.sheet={sid:b.dataset.s,iid:b.dataset.i,qty:1,sel:{},adds:[],cup:!!it.drink,who:''};st._keepScroll=true;return renderPhone()}
   if(a==='sel'){st.sheet.sel[b.dataset.g]=b.dataset.v;return rerenderSheet()}
   if(a==='addon'){const ad=st.sheet.adds,v=b.dataset.v;const i=ad.indexOf(v);if(i>=0)ad.splice(i,1);else if(ad.length<2)ad.push(v);else toast('最多可選 2 項');return rerenderSheet()}
-  if(a==='cupsw'){st.sheet.cup=!st.sheet.cup;return rerenderSheet()}
+  
   if(a==='sq'){st.sheet.qty=Math.max(1,st.sheet.qty+ +b.dataset.d);return rerenderSheet()}
   if(a==='addcart'){
     const sh=st.sheet,it=item(sh.sid,sh.iid);const key=JSON.stringify([sh.sid,sh.iid,sh.sel,sh.adds.slice().sort(),sh.cup,sh.who]);
